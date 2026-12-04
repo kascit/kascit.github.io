@@ -19,7 +19,7 @@
 
       <title>dhanur.me</title>
       <link>https://dhanur.me/</link>
-      <description>Backend systems engineering, distributed architecture, and technical writing from Dhanur — exploring cloud infrastructure, Linux, and developer tools.</description>
+      <description>Systems, automation, Linux, and side projects by Dhanur.</description>
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://dhanur.me/rss.xml" rel="self" type="application/rss+xml"/>
@@ -28,8 +28,6 @@
       
         
           
-        
-      
         
       
         
@@ -129,309 +127,6 @@
   </div>
   <div class="link-desc text-sm">gotta credit that shit</div>
 </a>
-]]></content:encoded>
-        </item>
-      
-        <item>
-            <title>Writing Technical Documentation People Actually Read</title>
-          
-          <pubDate>Thu, 12 Mar 2026 00:00:00 +0000</pubDate>
-          
-            <author>Dhanur</author>
-            <link>https://dhanur.me/blog/writing-documentation/</link>
-            <guid isPermaLink="true">https://dhanur.me/blog/writing-documentation/</guid>
-
-            <description><![CDATA[Practical guide to writing engineering documentation that stays accurate, readable, and useful long after product launch.]]></description>
-
-            <content:encoded><![CDATA[<p>Most documentation fails for a simple reason: it is written once, merged, and then abandoned while the product keeps changing. The first draft is usually good enough for the sprint demo, but not resilient enough for real users who arrive months later with different assumptions and different urgency.</p>
-<p>The second reason is perspective drift. Experts forget what is obvious only after years of context, so they accidentally skip setup steps, naming conventions, and error expectations that new readers need before they can even begin.</p>
-<h2 id="documentation-as-a-system">Documentation As A System</h2>
-<p>I now treat documentation as a product surface with its own architecture. A useful doc set has an entry path, a problem-solving path, and a deep reference path. Quick starts get someone to a visible result fast, guides solve focused tasks, and reference sections remove ambiguity when implementation details matter.</p>
-<p>When these layers are mixed into one giant file, readers get lost. New users drown in details and experienced users waste time scrolling for exact parameters. Splitting by intent keeps docs readable even as the codebase grows.</p>
-<h2 id="a-better-api-doc-pattern">A Better API Doc Pattern</h2>
-<p>A weak API page says an endpoint exists and lists raw fields. A strong page shows how to call it, what success looks like, and how to handle failure without guesswork.</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="markdown"><span class="giallo-l"><span class="z-l-1 z-l-b z-d-4 z-d-b">#</span><span class="z-l-1 z-l-b z-d-4 z-d-b"> Quick Start</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span>Create a user in one request.</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span>```</span><span>bash</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">curl</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">X</span><span class="z-l-2 z-d-6"> POST</span><span class="z-l-2 z-d-6"> https://api.example.com/users</span><span class="z-l-1 z-d-4"> \</span></span>
-<span class="giallo-l"><span class="z-l-1 z-d-4">  -</span><span class="z-l-1 z-d-4">H</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">Content-Type: application/json</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-1 z-d-4"> \</span></span>
-<span class="giallo-l"><span class="z-l-1 z-d-4">  -</span><span class="z-l-1 z-d-4">d</span><span class="z-l-2 z-d-6"> &#39;</span><span class="z-l-2 z-d-6">{</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">    &quot;email&quot;: &quot;user@example.com&quot;,</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">    &quot;name&quot;: &quot;John Doe&quot;,</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">    &quot;password&quot;: &quot;secure-password&quot;</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">  }</span><span class="z-l-2 z-d-6">&#39;</span></span>
-<span class="giallo-l"><span>```</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span>Response includes </span><span class="z-l-1 z-d-4">`</span><span class="z-l-1 z-d-4">id</span><span class="z-l-1 z-d-4">`</span><span>, </span><span class="z-l-1 z-d-4">`</span><span class="z-l-1 z-d-4">email</span><span class="z-l-1 z-d-4">`</span><span>, </span><span class="z-l-1 z-d-4">`</span><span class="z-l-1 z-d-4">name</span><span class="z-l-1 z-d-4">`</span><span>, and </span><span class="z-l-1 z-d-4">`</span><span class="z-l-1 z-d-4">created_at</span><span class="z-l-1 z-d-4">`</span><span>.</span></span></code></pre>
-<p>After the quick path, add practical guides for role-based creation, migrations, and retries, then maintain strict reference tables for field-level behavior and error semantics.</p>
-<h2 id="write-for-action-not-performance">Write For Action, Not Performance</h2>
-<p>Readers open documentation because they want to do something specific. They are usually blocked, under time pressure, and willing to skim aggressively. That means prose should be direct and contextual, examples should use realistic data, and each section should make the next action obvious.</p>
-<p>This is also why error handling belongs in examples. A perfect success-path snippet is less useful than a realistic snippet that shows how the call fails, how to classify the failure, and what to retry.</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="javascript"><span class="giallo-l"><span class="z-l-8 z-d-10">try</span><span> {</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  const</span><span class="z-l-1 z-d-4"> user</span><span class="z-l-8 z-d-10"> =</span><span class="z-l-8 z-d-10"> await</span><span class="z-l-6 z-d-7"> createUser</span><span>(</span><span>userData</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>  console</span><span>.</span><span class="z-l-6 z-d-7">log</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">User created</span><span class="z-l-2 z-d-6">&quot;</span><span>,</span><span> user</span><span>.</span><span>id</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>}</span><span class="z-l-8 z-d-10"> catch</span><span> (</span><span>error</span><span>)</span><span> {</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  if</span><span> (</span><span>error</span><span>.</span><span>code</span><span class="z-l-8 z-d-10"> ===</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">EMAIL_EXISTS</span><span class="z-l-2 z-d-6">&quot;</span><span>)</span><span> {</span></span>
-<span class="giallo-l"><span>    console</span><span>.</span><span class="z-l-6 z-d-7">log</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">User already exists</span><span class="z-l-2 z-d-6">&quot;</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>  }</span><span class="z-l-8 z-d-10"> else</span><span> {</span></span>
-<span class="giallo-l"><span>    console</span><span>.</span><span class="z-l-6 z-d-7">error</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">Unexpected API failure</span><span class="z-l-2 z-d-6">&quot;</span><span>,</span><span> error</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>  }</span></span>
-<span class="giallo-l"><span>}</span></span></code></pre><h2 id="keep-docs-alive">Keep Docs Alive</h2>
-<p>Documentation quality is mostly a maintenance discipline. The highest-leverage improvement is to update docs in the same pull request as behavior changes. If that is hard, it usually means docs are too entangled or too broad and need clearer boundaries.</p>
-<p>Automated generation helps for schemas and interfaces, but generated output is not a replacement for human guidance. Users still need narrative context, migration notes, caveats, and examples that map directly to real workflows.</p>
-<h2 id="how-i-judge-doc-quality">How I Judge Doc Quality</h2>
-<p>I look for whether a new teammate can get a feature running without help, whether support questions keep repeating despite published docs, and whether incident retrospectives reveal missing operational instructions. If docs are not reducing friction in those places, they are incomplete no matter how polished they look.</p>
-<p>Good documentation is not decorative writing. It is operational infrastructure for people.</p>
-<hr />
-<p>If you have ever lost hours because the docs were wrong, you already understand why this matters.</p>
-]]></content:encoded>
-        </item>
-      
-        <item>
-            <title>Debugging Production Issues Like a Detective</title>
-          
-          <pubDate>Sat, 28 Feb 2026 00:00:00 +0000</pubDate>
-          
-            <author>Dhanur</author>
-            <link>https://dhanur.me/blog/debugging-production/</link>
-            <guid isPermaLink="true">https://dhanur.me/blog/debugging-production/</guid>
-
-            <description><![CDATA[A systematic, battle-tested approach to triaging and debugging elusive production issues when local reproduction fails.]]></description>
-
-            <content:encoded><![CDATA[<p>It’s 3 AM. You get a Slack notification: “The site is down.” You check your local environment - everything works fine. You check staging - also works fine. But production is broken.</p>
-<p>This is the story of every developer’s life. Here’s how I learned to debug production issues like a detective instead of like a panicked developer.</p>
-<h2 id="the-panic-phase-what-not-to-do">The Panic Phase (What NOT to Do)</h2>
-<p>My old approach was pure reaction: ship a fast “fix” before understanding the issue, roll back random changes, blame whichever dependency looked suspicious, and create more noise than signal. That pattern always led to longer outages, confused users, and less trust in incident response.</p>
-<h2 id="the-detective-method-what-to-do">The Detective Method (What TO Do)</h2>
-<h3 id="phase-1-preserve-the-crime-scene">Phase 1: Preserve the Crime Scene</h3>
-<p><strong>Don’t touch anything yet.</strong> Your first job is to gather evidence:</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Save the current state</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">kubectl</span><span class="z-l-2 z-d-6"> logs</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">f</span><span class="z-l-2 z-d-6"> deployment/app</span><span class="z-l-8 z-d-10"> &gt;</span><span class="z-l-2 z-d-6"> production-logs.txt</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">kubectl</span><span class="z-l-2 z-d-6"> get</span><span class="z-l-2 z-d-6"> events</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">-sort-by=.metadata.creationTimestamp</span><span class="z-l-8 z-d-10"> &gt;</span><span class="z-l-2 z-d-6"> events.txt</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">curl</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">s</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">https://api.example.com/health</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-8 z-d-10"> &gt;</span><span class="z-l-2 z-d-6"> health-check.json</span></span></code></pre><h3 id="phase-2-interview-witnesses">Phase 2: Interview Witnesses</h3>
-<p>Talk to users or read incident reports with specific intent. You want to know what action triggered the failure, what message they saw, when it started, and whether the blast radius is global or tied to a segment.</p>
-<h3 id="phase-3-examine-the-timeline">Phase 3: Examine the Timeline</h3>
-<p>Build a timeline before touching code. The key anchors are deployment moments, first visible failure, configuration changes, database migrations, and infrastructure events. Timeline mismatches often reveal root cause faster than raw logs.</p>
-<h3 id="phase-4-look-for-patterns">Phase 4: Look for Patterns</h3>
-<p>Look for repeatable patterns in the evidence, including time-based spikes, endpoint concentration, traffic correlations, and specific user-agent or regional clusters.</p>
-<h2 id="real-case-study-the-mysterious-500-errors">Real Case Study: The Mysterious 500 Errors</h2>
-<h3 id="the-crime">The Crime</h3>
-<p>Random 500 errors affecting 2% of requests. No pattern in logs. Local environment perfect.</p>
-<h3 id="the-investigation">The Investigation</h3>
-<p><strong>Step 1: Gather Evidence</strong></p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Check error rates</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">grep</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">HTTP/5.0</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6"> nginx-access.log</span><span class="z-l-8 z-d-10"> |</span><span class="z-l-6 z-d-7"> wc</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">l</span></span>
-<span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> 1,247 errors in the last hour</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Look at error distribution</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">grep</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">HTTP/5.0</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6"> nginx-access.log</span><span class="z-l-8 z-d-10"> |</span><span class="z-l-6 z-d-7"> awk</span><span class="z-l-2 z-d-6"> &#39;</span><span class="z-l-2 z-d-6">{print $1}</span><span class="z-l-2 z-d-6">&#39;</span><span class="z-l-8 z-d-10"> |</span><span class="z-l-6 z-d-7"> sort</span><span class="z-l-8 z-d-10"> |</span><span class="z-l-6 z-d-7"> uniq</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">c</span><span class="z-l-8 z-d-10"> |</span><span class="z-l-6 z-d-7"> sort</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">nr</span></span></code></pre>
-<p><strong>Step 2: Find the Pattern</strong>
-Most errors came from 3 specific IP addresses, all from the same corporate network.</p>
-<p><strong>Step 3: Reproduce</strong></p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Test with headers from those IPs</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">curl</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">H</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">User-Agent: CorporateBot/1.0</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6"> https://api.example.com/endpoint</span></span>
-<span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> 500 Internal Server Error</span></span></code></pre>
-<p><strong>Step 4: Root Cause</strong>
-Our rate limiting was too aggressive for that specific user agent, causing race conditions in the database connection pool.</p>
-<h3 id="the-solution">The Solution</h3>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="python"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Fixed the rate limiting logic</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">def</span><span class="z-l-6 z-d-7"> should_rate_limit</span><span>(</span><span>user_agent</span><span>,</span><span> ip</span><span>)</span><span>:</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">    if</span><span class="z-l-2 z-d-6"> &quot;</span><span class="z-l-2 z-d-6">CorporateBot</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-8 z-d-10"> in</span><span> user_agent</span><span>:</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">        return</span><span class="z-l-1 z-d-4"> False</span><span class="z-l-5 z-d-3">  #</span><span class="z-l-5 z-d-3"> Whitelist known bots</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">    return</span><span> standard_rate_check</span><span>(</span><span>ip</span><span>)</span></span></code></pre><h2 id="tools-every-detective-needs">Tools Every Detective Needs</h2>
-<h3 id="1-structured-logging">1. Structured Logging</h3>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="javascript"><span class="giallo-l"><span class="z-l-5 z-d-3">//</span><span class="z-l-5 z-d-3"> Bad</span></span>
-<span class="giallo-l"><span>console</span><span>.</span><span class="z-l-6 z-d-7">log</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">User created</span><span class="z-l-2 z-d-6">&quot;</span><span>)</span><span>;</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-l-5 z-d-3">//</span><span class="z-l-5 z-d-3"> Good</span></span>
-<span class="giallo-l"><span>logger</span><span>.</span><span class="z-l-6 z-d-7">info</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">User created</span><span class="z-l-2 z-d-6">&quot;</span><span>,</span><span> {</span></span>
-<span class="giallo-l"><span>  userId</span><span>:</span><span> user</span><span>.</span><span>id</span><span>,</span></span>
-<span class="giallo-l"><span>  email</span><span>:</span><span> user</span><span>.</span><span>email</span><span>,</span></span>
-<span class="giallo-l"><span>  timestamp</span><span>:</span><span class="z-l-8 z-d-10"> new</span><span class="z-l-6 z-d-7"> Date</span><span>(</span><span>)</span><span>.</span><span class="z-l-6 z-d-7">toISOString</span><span>(</span><span>)</span><span>,</span></span>
-<span class="giallo-l"><span>  requestId</span><span>:</span><span> ctx</span><span>.</span><span>requestId</span><span>,</span></span>
-<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span></code></pre><h3 id="2-error-tracking">2. Error Tracking</h3>
-<p>An error tracking platform such as Sentry, Rollbar, or Honeybadger gives you stack traces and request context without waiting for manual reproduction.</p>
-<h3 id="3-monitoring-dashboards">3. Monitoring Dashboards</h3>
-<p>Monitoring dashboards are the second half of the story. Whether you use Grafana, Datadog, or Prometheus-based stacks, trend lines tell you when the issue started and what changed around it.</p>
-<h3 id="4-health-checks">4. Health Checks</h3>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="javascript"><span class="giallo-l"><span>app</span><span>.</span><span class="z-l-6 z-d-7">get</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">/health</span><span class="z-l-2 z-d-6">&quot;</span><span>,</span><span class="z-l-8 z-d-10"> async</span><span> (</span><span class="z-l-9 z-d-12">req</span><span>,</span><span class="z-l-9 z-d-12"> res</span><span>)</span><span class="z-l-8 z-d-10"> =&gt;</span><span> {</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  const</span><span class="z-l-1 z-d-4"> checks</span><span class="z-l-8 z-d-10"> =</span><span> {</span></span>
-<span class="giallo-l"><span>    database</span><span>:</span><span class="z-l-8 z-d-10"> await</span><span class="z-l-6 z-d-7"> checkDatabase</span><span>(</span><span>)</span><span>,</span></span>
-<span class="giallo-l"><span>    redis</span><span>:</span><span class="z-l-8 z-d-10"> await</span><span class="z-l-6 z-d-7"> checkRedis</span><span>(</span><span>)</span><span>,</span></span>
-<span class="giallo-l"><span>    external_api</span><span>:</span><span class="z-l-8 z-d-10"> await</span><span class="z-l-6 z-d-7"> checkExternalAPI</span><span>(</span><span>)</span><span>,</span></span>
-<span class="giallo-l"><span>  }</span><span>;</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  const</span><span class="z-l-1 z-d-4"> allHealthy</span><span class="z-l-8 z-d-10"> =</span><span> Object</span><span>.</span><span class="z-l-6 z-d-7">values</span><span>(</span><span>checks</span><span>)</span><span>.</span><span class="z-l-6 z-d-7">every</span><span>(</span><span>(</span><span class="z-l-9 z-d-12">check</span><span>)</span><span class="z-l-8 z-d-10"> =&gt;</span><span> check</span><span>.</span><span>healthy</span><span>)</span><span>;</span></span>
-<span class="giallo-l"></span>
-<span class="giallo-l"><span>  res</span><span>.</span><span class="z-l-6 z-d-7">status</span><span>(</span><span>allHealthy</span><span class="z-l-8 z-d-10"> ?</span><span class="z-l-1 z-d-4"> 200</span><span class="z-l-8 z-d-10"> :</span><span class="z-l-1 z-d-4"> 503</span><span>)</span><span>.</span><span class="z-l-6 z-d-7">json</span><span>(</span><span>checks</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>}</span><span>)</span><span>;</span></span></code></pre><h2 id="the-debugging-checklist">The Debugging Checklist</h2>
-<p>When production breaks, run through a fixed response sequence so stress does not dictate decisions.</p>
-<h3 id="immediate-response-first-5-minutes">Immediate Response (First 5 minutes)</h3>
-<p>In the first five minutes, validate whether the system is fully down or degraded, check dashboards and recent deployments, and preserve logs before anything rotates or gets overwritten.</p>
-<h3 id="investigation-first-30-minutes">Investigation (First 30 minutes)</h3>
-<p>In the investigation window, define who is affected, identify recurring failure patterns, verify dependencies like databases and third-party APIs, and attempt controlled reproduction in staging.</p>
-<h3 id="resolution-next-hour">Resolution (Next hour)</h3>
-<p>For resolution, apply the smallest viable fix, validate it in staging, deploy with close monitoring, verify impact reduction, and capture the technical root cause while it is still fresh.</p>
-<h3 id="post-mortem-next-day">Post-mortem (Next day)</h3>
-<p>After the incident, complete a postmortem, improve alerting, harden the code path, and share lessons with the team so the same class of issue is cheaper to handle next time.</p>
-<h2 id="advanced-techniques">Advanced Techniques</h2>
-<h3 id="canary-deployments">Canary Deployments</h3>
-<p>Deploy to a small subset of users first:</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Deploy to 10% of traffic</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">kubectl</span><span class="z-l-2 z-d-6"> patch</span><span class="z-l-2 z-d-6"> deployment</span><span class="z-l-2 z-d-6"> app</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">p</span><span class="z-l-2 z-d-6"> &#39;</span><span class="z-l-2 z-d-6">{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;labels&quot;:{&quot;canary&quot;:&quot;true&quot;}}}}}</span><span class="z-l-2 z-d-6">&#39;</span></span></code></pre><h3 id="feature-flags">Feature Flags</h3>
-<p>Turn off problematic features without redeploying:</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="javascript"><span class="giallo-l"><span class="z-l-8 z-d-10">if</span><span> (</span><span>featureFlags</span><span>.</span><span class="z-l-6 z-d-7">isEnabled</span><span>(</span><span class="z-l-2 z-d-6">&quot;</span><span class="z-l-2 z-d-6">new-payment-system</span><span class="z-l-2 z-d-6">&quot;</span><span>)</span><span>)</span><span> {</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  return</span><span class="z-l-6 z-d-7"> newPaymentProcessor</span><span>(</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>}</span><span class="z-l-8 z-d-10"> else</span><span> {</span></span>
-<span class="giallo-l"><span class="z-l-8 z-d-10">  return</span><span class="z-l-6 z-d-7"> legacyPaymentProcessor</span><span>(</span><span>)</span><span>;</span></span>
-<span class="giallo-l"><span>}</span></span></code></pre><h3 id="database-snapshots">Database Snapshots</h3>
-<p>For data-related issues:</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Create a snapshot for investigation</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">pg_dump</span><span class="z-l-2 z-d-6"> production_db</span><span class="z-l-8 z-d-10"> &gt;</span><span class="z-l-2 z-d-6"> production-snapshot.sql</span></span>
-<span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Restore to staging for debugging</span></span>
-<span class="giallo-l"><span class="z-l-6 z-d-7">psql</span><span class="z-l-2 z-d-6"> staging_db</span><span class="z-l-8 z-d-10"> &lt;</span><span class="z-l-2 z-d-6"> production-snapshot.sql</span></span></code></pre><h2 id="communication-is-key">Communication is Key</h2>
-<p>Even the best technical fix fails if you don’t communicate well:</p>
-<h3 id="during-the-incident">During the Incident</h3>
-<p>During the incident, keep the status page updated for users, maintain a clear team thread for responders, and provide concise leadership updates when the blast radius is material.</p>
-<h3 id="after-the-incident">After the Incident</h3>
-<p>After resolution, write what happened and why, publish prevention actions, and keep review culture blameless so teams optimize systems instead of hiding mistakes.</p>
-<h2 id="conclusion">Conclusion</h2>
-<p>Debugging production issues isn’t about being a genius programmer. It’s about being systematic, thorough, and calm under pressure.</p>
-<p>Treat every incident like a detective case:</p>
-<p>Preserve evidence first, interview witnesses, search for repeatable patterns, test hypotheses methodically, and document every meaningful decision.</p>
-<p>The best detectives aren’t the ones who solve cases instantly. They’re the ones who follow the method, even when it’s 3 AM and the site is down.</p>
-<p>Stay calm, be systematic, and remember: the bug is always reproducible - you just haven’t found the right conditions yet.</p>
-<hr />
-<p><em>What’s your worst production debugging story? I’d love to hear it in the comments.</em></p>
-]]></content:encoded>
-        </item>
-      
-        <item>
-            <title>The Hidden Cost of &#39;Free&#39; SaaS Tools</title>
-          
-          <pubDate>Tue, 03 Feb 2026 00:00:00 +0000</pubDate>
-          
-            <author>Dhanur</author>
-            <link>https://dhanur.me/blog/hidden-cost-saas/</link>
-            <guid isPermaLink="true">https://dhanur.me/blog/hidden-cost-saas/</guid>
-
-            <description><![CDATA[An in-depth breakdown of why free software tiers often cost more than you think, and how to calculate the true operational total cost.]]></description>
-
-            <content:encoded><![CDATA[<p>We’ve all been there. You find a “free” tool that solves exactly the problem you’re having. You sign up, start using it, and everything seems great. Six months later, you’re paying $47/month for three different “freemium” tools that you can’t live without.</p>
-<p>This is the hidden cost of free SaaS.</p>
-<h2 id="the-free-to-paid-pipeline">The Free-to-Paid Pipeline</h2>
-<p>It usually follows the same arc: discovery feels exciting because the entry cost is zero, integration deepens quickly because the tool solves a real pain point, dependency grows quietly across workflows, and then free-tier limits appear right when switching becomes expensive.</p>
-<p>Sound familiar?</p>
-<h2 id="real-examples-from-my-journey">Real Examples from My Journey</h2>
-<h3 id="the-project-management-tool">The Project Management Tool</h3>
-<p>Started with: Free Trello board
-Ended with: $25/month Jira subscription + 10 hours of migration</p>
-<h3 id="the-design-tool">The Design Tool</h3>
-<p>Started with: Free Figma account<br />
-Ended with: $45/month Professional plan because we hit the 3-file limit</p>
-<h3 id="the-analytics-tool">The Analytics Tool</h3>
-<p>Started with: Free Google Analytics
-Ended with: $99/month Mixpanel because we needed real-time data</p>
-<p>Total “free” cost: $169/month plus dozens of hours of migration</p>
-<h2 id="how-to-calculate-the-real-cost">How to Calculate the Real Cost</h2>
-<p>When evaluating a “free” tool, ask yourself:</p>
-<h3 id="1-migration-cost">1. Migration Cost</h3>
-<p>Estimate the hours needed to move data, retrain contributors, and absorb migration downtime. Those hidden transition costs often matter more than year-one subscription fees.</p>
-<h3 id="2-integration-cost">2. Integration Cost</h3>
-<p>Model integration depth honestly, including API work, automation maintenance, and the risk of breaking changes that can ripple through your stack.</p>
-<h3 id="3-opportunity-cost">3. Opportunity Cost</h3>
-<p>Measure what is lost by staying on a constrained plan, including time spent on workarounds and delayed decisions caused by missing capabilities.</p>
-<h3 id="4-lock-in-cost">4. Lock-in Cost</h3>
-<p>Always check exit difficulty: data export quality, dependency on proprietary formats, and continuity risk if the vendor changes direction.</p>
-<h2 id="a-better-framework-for-tool-selection">A Better Framework for Tool Selection</h2>
-<p>Instead of “Is it free?”, ask “What’s the TCO?”</p>
-<h3 id="total-cost-of-ownership-direct-cost-hidden-costs">Total Cost of Ownership = Direct Cost + Hidden Costs</h3>
-<p><strong>Direct Costs:</strong></p>
-<ul>
-<li>Subscription fees</li>
-<li>Implementation costs</li>
-<li>Training costs</li>
-</ul>
-<p><strong>Hidden Costs:</strong></p>
-<ul>
-<li>Migration time</li>
-<li>Learning curve</li>
-<li>Integration complexity</li>
-<li>Vendor lock-in risk</li>
-</ul>
-<h2 id="my-current-decision-process">My Current Decision Process</h2>
-<p>When I evaluate a new tool now, I assume we will eventually need the paid tier and calculate a three-year TCO upfront that includes migration and learning time. I compare that with open-source or self-hosted alternatives, run a short trial with clear success criteria, and document an exit path before the tool becomes mission-critical.</p>
-<h2 id="tools-that-are-actually-worth-it">Tools That Are Actually Worth It</h2>
-<p>Some tools still justify their price because they clearly reduce coordination cost. For me, products like GitHub Pro, Linear, and Vercel Pro have paid for themselves through better workflow speed, smoother collaboration, and less operational drag.</p>
-<h2 id="tools-that-weren-t-worth-it">Tools That Weren’t Worth It</h2>
-<p>By contrast, expensive CRM and premium analytics purchases did not hold up once usage was measured against outcomes. In both cases, complexity rose faster than value, and migration away still consumed months of attention.</p>
-<h2 id="the-self-hosted-alternative">The Self-Hosted Alternative</h2>
-<p>Self-hosting can be the right move when data control or cost predictability matters, and tools like Plausible, GitLab, or Nextcloud can replace paid SaaS layers in the right context. The trade-off is that you inherit maintenance, security patching, and uptime responsibility directly.</p>
-<h2 id="conclusion">Conclusion</h2>
-<p>“Free” SaaS tools are rarely free. They’re marketing tools designed to get you hooked before showing you the price tag.</p>
-<p>The smart approach isn’t to avoid paid tools—it’s to calculate the real cost upfront.</p>
-<p>Ask yourself: “What would this cost us over 3 years, including all the hidden costs?”</p>
-<p>Sometimes the most expensive tool is the one that starts out free.</p>
-<hr />
-<p><em>What’s your most expensive “free” tool story? I’d love to hear it.</em></p>
-]]></content:encoded>
-        </item>
-      
-        <item>
-            <title>Why I Switched from Visual Studio Code to Neovim</title>
-          
-          <pubDate>Thu, 15 Jan 2026 00:00:00 +0000</pubDate>
-          
-            <author>Dhanur</author>
-            <link>https://dhanur.me/blog/vscode-to-neovim/</link>
-            <guid isPermaLink="true">https://dhanur.me/blog/vscode-to-neovim/</guid>
-
-            <description><![CDATA[The transition journey from VS Code to Neovim — covering configuration, Lua plugins, LSP setup, and terminal productivity gains.]]></description>
-
-            <content:encoded><![CDATA[<p>Let me start by saying this: I still love Visual Studio Code. It’s an amazing editor that probably does 95% of what most developers need. But I switched to Neovim anyway, and here’s why.</p>
-<h2 id="the-breaking-point">The Breaking Point</h2>
-<p>It was not one dramatic failure. It was a steady accumulation of friction: slower startup as extensions grew, memory usage creeping upward, constant mouse-keyboard context switching, and a persistent feeling that I was managing the editor more than writing code.</p>
-<h2 id="the-first-week-aka-why-i-almost-gave-up">The First Week (aka: Why I Almost Gave Up)</h2>
-<p>If you’re thinking about switching to Neovim, prepare yourself. The first week is brutal.</p>
-<p>The first few days were chaotic. I had to relearn basic movement and command patterns, repeatedly hit frustration walls, and nearly switched back more than once. Around the end of the first week, core motions and configuration started to click, and productivity finally became plausible instead of theoretical.</p>
-<h2 id="what-makes-it-worth-it">What Makes It Worth It</h2>
-<p>After the painful learning curve, things started clicking:</p>
-<h3 id="1-speed">1. Speed</h3>
-<p>Everything is instant. No loading times, no lag. Just pure speed.</p>
-<h3 id="2-keyboard-first-workflow">2. Keyboard-First Workflow</h3>
-<p>No more reaching for the mouse. My hands stay on the keyboard, and I can navigate and edit code faster than ever.</p>
-<h3 id="3-customization">3. Customization</h3>
-<p>My editor works exactly how I want it to. No compromises.</p>
-<h3 id="4-the-flow-state">4. The “Flow State”</h3>
-<p>This is hard to explain, but there’s something about staying in the terminal that keeps me in a deeper state of concentration.</p>
-<p>Taken together, those four shifts changed how coding sessions feel: less interruption, faster iteration, and a setup that behaves like a toolbelt rather than a platform to tame.</p>
-<h2 id="my-current-setup">My Current Setup</h2>
-<p>After 2+ months of tweaking, here’s what works for me:</p>
-<pre class="giallo z-l-code z-d-code" ><code data-lang="lua"><span class="giallo-l"><span class="z-l-5 z-d-3">--</span><span class="z-l-5 z-d-3"> Essential plugins</span></span>
-<span class="giallo-l"><span>{</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">  &#39;</span><span class="z-l-2 z-d-6">nvim-telescope/telescope.nvim</span><span class="z-l-2 z-d-6">&#39;</span><span>,</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">  &#39;</span><span class="z-l-2 z-d-6">nvim-treesitter/nvim-treesitter</span><span class="z-l-2 z-d-6">&#39;</span><span>,</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">  &#39;</span><span class="z-l-2 z-d-6">neovim/nvim-lspconfig</span><span class="z-l-2 z-d-6">&#39;</span><span>,</span></span>
-<span class="giallo-l"><span class="z-l-2 z-d-6">  &#39;</span><span class="z-l-2 z-d-6">hrsh7th/nvim-cmp</span><span class="z-l-2 z-d-6">&#39;</span></span>
-<span class="giallo-l"><span>}</span></span></code></pre>
-<ul>
-<li><strong>Telescope</strong> for fuzzy finding</li>
-<li><strong>Treesitter</strong> for syntax highlighting</li>
-<li><strong>LSP</strong> for language server support</li>
-<li><strong>nvim-cmp</strong> for autocompletion</li>
-</ul>
-<p>The exact plugins matter less than the principle: pick a minimal core, make it dependable, and avoid piling on extras before the base workflow is stable.</p>
-<h2 id="what-i-still-miss">What I Still Miss</h2>
-<p>I still miss a few Visual Studio Code conveniences, especially rich GitLens context, Live Share collaboration, and niche marketplace extensions with no direct Neovim replacement.</p>
-<h2 id="should-you-switch">Should You Switch?</h2>
-<p>You should not switch just for aesthetics. If your current editor already supports your workflow and you do not want to invest learning time, there is no strong reason to move. But if you are terminal-first, enjoy deep tooling control, and are willing to absorb short-term pain for long-term speed, Neovim can be a meaningful upgrade.</p>
-<h2 id="final-thoughts">Final Thoughts</h2>
-<p>Neovim isn’t for everyone. But for those who stick with it, the reward is an editor that feels like an extension of your brain rather than a tool you fight against.</p>
-<p>Am I more productive now? Honestly, yes. But more importantly, I enjoy coding more. And that’s worth everything.</p>
-<hr />
-<p><em>P.S. If you do make the switch, bookmark <code>:help</code> and <code>vim-fugitive</code>. You’ll thank me later.</em></p>
 ]]></content:encoded>
         </item>
       
@@ -1080,6 +775,131 @@ Ended with: $99/month Mixpanel because we needed real-time data</p>
 <li>Open Issues: 0</li>
 <li>Last update: 2026-10-02T13:47:21Z</li>
 </ul>
+]]></content:encoded>
+        </item>
+      
+        <item>
+            <title>WalloWords</title>
+          
+          <pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate>
+          
+            <author>Dhanur</author>
+            <link>https://dhanur.me/projects/wallowords/</link>
+            <guid isPermaLink="true">https://dhanur.me/projects/wallowords/</guid>
+
+            <description><![CDATA[An interactive word exploration game experiment and lexical puzzle engine actively in development with modern web standards.]]></description>
+
+            <content:encoded><![CDATA[<h2 id="overview">Overview</h2>
+<p>An interactive word exploration game experiment and lexical puzzle engine actively in development with modern web standards.</p>
+<p>Currently evolving as a lightweight idea sandbox for word mechanics, interaction rhythm, and UI feel.</p>
+<h2 id="highlights">Highlights</h2>
+<ul>
+<li>Early gameplay concept iteration</li>
+<li>Frontend interaction prototyping</li>
+<li>Active WIP with frequent direction changes</li>
+</ul>
+<h2 id="tech-focus">Tech Focus</h2>
+<ul>
+<li>Word Game Mechanics</li>
+<li>Frontend Prototyping</li>
+<li>Rapid Iteration</li>
+</ul>
+<h2 id="repository-snapshot">Repository Snapshot</h2>
+<ul>
+<li>Archived: No</li>
+<li>Stars: 1</li>
+<li>Forks: 0</li>
+<li>Open Issues: 0</li>
+<li>Last update: 2025-11-19T14:59:48Z</li>
+</ul>
+]]></content:encoded>
+        </item>
+      
+        <item>
+            <title>I Use Arch BTW: My Setup and Why I Keep Coming Back</title>
+          
+          <pubDate>Mon, 29 Dec 2025 00:00:00 +0000</pubDate>
+          
+            <author>Dhanur</author>
+            <link>https://dhanur.me/blog/my-arch-linux-setup/</link>
+            <guid isPermaLink="true">https://dhanur.me/blog/my-arch-linux-setup/</guid>
+
+            <description><![CDATA[Notes on daily-driving Arch/CachyOS with Hyprland, Neovim, Docker, and Tailscale.]]></description>
+
+            <content:encoded><![CDATA[<p>Yes, I’m that person. I run an Arch-based setup (currently CachyOS) and I like knowing what’s actually running on my machine.</p>
+<p>After daily-driving it for dev work, here’s the lean version of what stuck — and what I stopped overengineering.</p>
+<h2 id="why-arch-cachyos">Why Arch / CachyOS</h2>
+<p>Strip away the memes and it comes down to three things:</p>
+<ul>
+<li><strong>Rolling packages</strong> without hunting for third-party PPAs every time a toolchain moves forward.</li>
+<li><strong>The AUR</strong> when you need an obscure CLI or driver without building from a random tarball by hand.</li>
+<li><strong>Zero mystery services</strong> — if something is running in the background, I put it there (or I know how to kill it).</li>
+</ul>
+<p>The tradeoff is real: you have to pay attention during updates and read the <a rel="noopener noreferrer external" target="_blank" href="https://wiki.archlinux.org/">Arch Wiki</a> when hardware acts up. Worth it for me.</p>
+<h2 id="what-s-running">What’s Running</h2>
+<ul>
+<li><strong>Distro:</strong> CachyOS (Arch base, optimized kernel/packages out of the box)</li>
+<li><strong>Compositor:</strong> Hyprland on Wayland — tiling is hard to give up once muscle memory kicks in</li>
+<li><strong>Editor:</strong> Neovim (Lua config with <code>lazy.nvim</code>, LSPs via Mason, Treesitter, and Telescope)</li>
+<li><strong>Networking:</strong> Tailscale to link my laptop, phone, and ARM cloud box without punching holes in firewalls</li>
+<li><strong>Containers:</strong> Docker for anything stateful or messy so the host OS stays clean</li>
+</ul>
+<h2 id="packages-i-install-first">Packages I Install First</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Core dev stack</span></span>
+<span class="giallo-l"><span class="z-l-6 z-d-7">sudo</span><span class="z-l-2 z-d-6"> pacman</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">S</span><span class="z-l-2 z-d-6"> base-devel</span><span class="z-l-2 z-d-6"> git</span><span class="z-l-2 z-d-6"> lazygit</span><span class="z-l-2 z-d-6"> neovim</span><span class="z-l-2 z-d-6"> tmux</span><span class="z-l-2 z-d-6"> docker</span><span class="z-l-2 z-d-6"> docker-compose</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-3">#</span><span class="z-l-5 z-d-3"> Modern CLI replacements that earn their keep</span></span>
+<span class="giallo-l"><span class="z-l-6 z-d-7">sudo</span><span class="z-l-2 z-d-6"> pacman</span><span class="z-l-1 z-d-4"> -</span><span class="z-l-1 z-d-4">S</span><span class="z-l-2 z-d-6"> ripgrep</span><span class="z-l-2 z-d-6"> fd</span><span class="z-l-2 z-d-6"> bat</span><span class="z-l-2 z-d-6"> eza</span><span class="z-l-2 z-d-6"> fzf</span><span class="z-l-2 z-d-6"> jq</span></span></code></pre>
+<p>A few aliases I actually use every day:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-8 z-d-10">alias</span><span> ls</span><span class="z-l-8 z-d-10">=</span><span class="z-l-2 z-d-6">&#39;</span><span class="z-l-2 z-d-6">eza --icons</span><span class="z-l-2 z-d-6">&#39;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-10">alias</span><span> cat</span><span class="z-l-8 z-d-10">=</span><span class="z-l-2 z-d-6">&#39;</span><span class="z-l-2 z-d-6">bat</span><span class="z-l-2 z-d-6">&#39;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-10">alias</span><span> vim</span><span class="z-l-8 z-d-10">=</span><span class="z-l-2 z-d-6">&#39;</span><span class="z-l-2 z-d-6">nvim</span><span class="z-l-2 z-d-6">&#39;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-10">alias</span><span> lg</span><span class="z-l-8 z-d-10">=</span><span class="z-l-2 z-d-6">&#39;</span><span class="z-l-2 z-d-6">lazygit</span><span class="z-l-2 z-d-6">&#39;</span></span></code></pre><h2 id="window-management-hyprland">Window Management: Hyprland</h2>
+<p>I keep keybinds dead simple — muscle memory beats cleverness:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># Mod = Super</span></span>
+<span class="giallo-l"><span>Mod + Return      # Terminal</span></span>
+<span class="giallo-l"><span>Mod + H/J/K/L     # Move focus</span></span>
+<span class="giallo-l"><span>Mod + 1..9        # Workspaces</span></span>
+<span class="giallo-l"><span>Mod + Q           # Close window</span></span></code></pre>
+<p>It looks clean, stays fast on battery, and keeps me off the trackpad.</p>
+<h2 id="what-i-stopped-doing">What I Stopped Doing</h2>
+<ul>
+<li><strong>Over-ricing every pixel:</strong> If a shell or bar config takes more maintenance than my actual projects, it gets cut.</li>
+<li><strong>Running random background daemons “just in case”:</strong> Every extra systemd unit is future noise. Keep only what earns its RAM.</li>
+<li><strong>Skipping dotfile backups:</strong> Dotfiles live in git. Everything replaceable stays out of git.</li>
+</ul>
+<h2 id="honest-take">Honest Take</h2>
+<p>Is Arch objectively better than Fedora or Ubuntu? No. Would I recommend it if you just want a laptop that never asks questions? Also no.</p>
+<p>But if you like tight control over your workstation and don’t mind reading a man page occasionally, it’s hard to beat.</p>
+<p>- Dhanur</p>
+]]></content:encoded>
+        </item>
+      
+        <item>
+            <title>So I Made a Blog...</title>
+          
+          <pubDate>Sun, 28 Dec 2025 00:00:00 +0000</pubDate>
+          
+            <author>Dhanur</author>
+            <link>https://dhanur.me/blog/welcome/</link>
+            <guid isPermaLink="true">https://dhanur.me/blog/welcome/</guid>
+
+            <description><![CDATA[Why dhanur.me has a blog: mostly so fixes stop dying in terminal history.]]></description>
+
+            <content:encoded><![CDATA[<p>This exists mostly so useful fixes stop dying inside random scratch files and terminal history.</p>
+<h2 id="why">Why</h2>
+<p>I got tired of hitting the exact same bug six months later, vaguely remembering I already solved it, and still wasting an hour rediscovering the fix. Putting writeups here gives me a searchable memory — and if it saves someone else a late-night headache, even better.</p>
+<h2 id="what-ends-up-here">What Ends Up Here</h2>
+<p>Setup notes, debugging postmortems, project writeups, and occasional opinionated takes on tools. No filler, no corporate polish — just what broke, what changed, and what actually worked.</p>
+<h2 id="schedule-none">Schedule? None.</h2>
+<p>I post when there’s something worth writing down. Sometimes that’s a burst of notes in a week, sometimes it’s quiet for months.</p>
+<a href="/rss.xml" class="link-card link-card-contrast">
+  <div class="link-title text-lg font-bold"><i class="fa-solid fa-rss link-icon"></i> RSS Feed
+  </div>
+  <div class="link-desc text-sm">Follow future posts without checking manually.</div>
+</a>
+<p>If you want to talk shop or tell me I missed an obvious flag, <a href="/links/">say hi</a>.</p>
+<p>- Dhanur</p>
 ]]></content:encoded>
         </item>
       

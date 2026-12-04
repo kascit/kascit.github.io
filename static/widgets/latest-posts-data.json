@@ -1,31 +1,16 @@
 {
-  "updatedAt": "2026-03-12T00:00:00.000Z",
-  "updatedAtHuman": "2026-03-12",
+  "updatedAt": "2026-12-04T00:00:00.000Z",
+  "updatedAtHuman": "2026-12-04",
   "posts": [
     {
-      "title": "Writing Technical Documentation People Actually Read",
-      "url": "https://dhanur.me/blog/writing-documentation/",
-      "description": "Practical guide to writing engineering documentation that stays accurate, readable, and useful long after product launch."
+      "title": "I Use Arch BTW: My Setup and Why I Keep Coming Back",
+      "url": "https://dhanur.me/blog/my-arch-linux-setup/",
+      "description": "Notes on daily-driving Arch/CachyOS with Hyprland, Neovim, Docker, and Tailscale."
     },
     {
-      "title": "Debugging Production Issues Like a Detective",
-      "url": "https://dhanur.me/blog/debugging-production/",
-      "description": "A systematic, battle-tested approach to triaging and debugging elusive production issues when local reproduction fails."
-    },
-    {
-      "title": "The Hidden Cost of 'Free' SaaS Tools",
-      "url": "https://dhanur.me/blog/hidden-cost-saas/",
-      "description": "An in-depth breakdown of why free software tiers often cost more than you think, and how to calculate the true operational total cost."
-    },
-    {
-      "title": "Why I Switched from Visual Studio Code to Neovim",
-      "url": "https://dhanur.me/blog/vscode-to-neovim/",
-      "description": "The transition journey from VS Code to Neovim — covering configuration, Lua plugins, LSP setup, and terminal productivity gains."
-    },
-    {
-      "title": "Building APIs That Don't Suck: A Spring Boot Journey",
-      "url": "https://dhanur.me/blog/building-scalable-apis/",
-      "description": "Architectural patterns and practical lessons learned from designing, building, and maintaining high-performance REST APIs in production."
+      "title": "So I Made a Blog...",
+      "url": "https://dhanur.me/blog/welcome/",
+      "description": "Why dhanur.me has a blog: mostly so fixes stop dying in terminal history."
     }
   ]
 }

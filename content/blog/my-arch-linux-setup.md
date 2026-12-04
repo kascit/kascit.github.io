@@ -1,188 +1,81 @@
 +++
-title = "I Use Arch BTW: My Setup and Why I Torture Myself"
+title = "I Use Arch BTW: My Setup and Why I Keep Coming Back"
 date = 2025-12-29
-description = "A comprehensive walkthrough of my minimal Arch Linux environment, window management, shell tooling, and productivity workflows."
+description = "Notes on daily-driving Arch/CachyOS with Hyprland, Neovim, Docker, and Tailscale."
 
 [extra]
 thumbnail_image = "images/thumbs/arch.jpg"
 
 [taxonomies]
-tags = ["tooling", "automation", "systems", "frontend"]
+tags = ["linux", "hyprland", "tooling", "systems"]
 categories = ["engineering"]
 +++
 
-Yes, I'm that person. I use Arch Linux. I will tell you about it. Repeatedly.
+Yes, I'm that person. I run an Arch-based setup (currently CachyOS) and I like knowing what's actually running on my machine.
 
-But seriously, after a year of daily-driving Arch for development, I've got opinions and a setup that (mostly) doesn't break every update. Let me walk you through it.
+After daily-driving it for dev work, here's the lean version of what stuck — and what I stopped overengineering.
 
-## Why Arch? (The Actual Reasons)
+## Why Arch / CachyOS
 
-Look past the memes and superiority complex, and there are legit reasons:
+Strip away the memes and it comes down to three things:
 
-The upside is control: rolling packages, access to the AUR ecosystem, and a minimal base that keeps the system intentional. The downside is operational overhead. Updates can break unexpectedly, installation requires attention, and the wiki becomes required reading rather than optional help.
+- **Rolling packages** without hunting for third-party PPAs every time a toolchain moves forward.
+- **The AUR** when you need an obscure CLI or driver without building from a random tarball by hand.
+- **Zero mystery services** — if something is running in the background, I put it there (or I know how to kill it).
 
-## My Current Setup
+The tradeoff is real: you have to pay attention during updates and read the [Arch Wiki](https://wiki.archlinux.org/) when hardware acts up. Worth it for me.
 
-### The Foundation
+## What's Running
 
-After reinstalling Arch approximately 4 times (learning experience™), here's what stuck:
+- **Distro:** CachyOS (Arch base, optimized kernel/packages out of the box)
+- **Compositor:** Hyprland on Wayland — tiling is hard to give up once muscle memory kicks in
+- **Editor:** Neovim (Lua config with `lazy.nvim`, LSPs via Mason, Treesitter, and Telescope)
+- **Networking:** Tailscale to link my laptop, phone, and ARM cloud box without punching holes in firewalls
+- **Containers:** Docker for anything stateful or messy so the host OS stays clean
 
-```bash
-# Display server: Wayland because it's 2025
-# WM: Hyprland (tiling, because I'm pretentious)
-# Terminal: Alacritty (GPU-accelerated, so fast)
-# Shell: zsh + oh-my-zsh (I know, basic)
-```
-
-### Development Environment
-
-This is where I actually spend my time:
+## Packages I Install First
 
 ```bash
-# Editor: Neovim
-# Why? Because I like suffering and also it's actually great
-# Config: ~800 lines of Lua I barely understand
+# Core dev stack
+sudo pacman -S base-devel git lazygit neovim tmux docker docker-compose
 
-# Terminal multiplexer: tmux
-# Because tabs are for quitters
-
-# File manager: ranger + lf
-# Sometimes GUI file managers, when I'm feeling lazy
+# Modern CLI replacements that earn their keep
+sudo pacman -S ripgrep fd bat eza fzf jq
 ```
 
-## The Tools That Matter
-
-### Package Management
+A few aliases I actually use every day:
 
 ```bash
-# Official repos
-sudo pacman -S <package>
-
-# AUR (use yay or paru)
-yay -S <whatever-obscure-package>
-```
-
-Pro tip: Always read the PKGBUILD before installing from AUR. Or don't, and live dangerously.
-
-### Development Essentials
-
-```bash
-# Languages
-sudo pacman -S jdk-openjdk python rust go nodejs npm
-
-# Build tools
-sudo pacman -S base-devel cmake ninja
-
-# Version control
-sudo pacman -S git lazygit  # lazygit is a game-changer
-
-# Docker (because containers)
-sudo pacman -S docker docker-compose
-sudo systemctl enable docker
-sudo usermod -aG docker $USER
-```
-
-### My Terminal Setup
-
-**Alacritty config highlights:**
-
-```yaml
-# Font that makes code look good
-font:
-  normal:
-    family: JetBrainsMono Nerd Font
-  size: 11
-
-# Colors: Gruvbox because it's the law
-colors:
-  primary:
-    background: "#282828"
-    foreground: "#ebdbb2"
-```
-
-**Zsh with the good stuff:**
-
-```bash
-# .zshrc essentials
-plugins=(
-  git
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  docker
-  kubectl
-)
-
-# Aliases that save my sanity
-alias ls='exa --icons'
+alias ls='eza --icons'
 alias cat='bat'
 alias vim='nvim'
-alias gc='git commit -m'
-alias gp='git push'
-alias fucking='sudo' # sudo !!
+alias lg='lazygit'
 ```
-
-## The Neovim Rabbit Hole
-
-My editor config is probably overengineered, but here are the plugins that actually matter:
-
-```lua
--- Plugin manager: lazy.nvim (ironically not lazy)
-
--- Essential plugins:
-- telescope.nvim  -- Fuzzy finder (cannot live without)
-- nvim-tree       -- File explorer
-- lualine         -- Status line
-- mason.nvim      -- LSP installer
-- nvim-cmp        -- Autocompletion
-- treesitter      -- Syntax highlighting that doesn't suck
-```
-
-That stack gives me fast navigation, reliable language support, and enough UI feedback without pulling me back into a heavy graphical workflow.
 
 ## Window Management: Hyprland
 
-Tiling window managers are peak productivity (after the learning curve):
+I keep keybinds dead simple — muscle memory beats cleverness:
 
 ```conf
-# My keybinds (Mod = Super key)
-Mod + Enter     = Launch terminal
-Mod + D         = Launch rofi (app launcher)
-Mod + H/J/K/L   = Move focus
-Mod + 1-9       = Switch workspaces
-Mod + Shift + Q = Kill window
+# Mod = Super
+Mod + Return      # Terminal
+Mod + H/J/K/L     # Move focus
+Mod + 1..9        # Workspaces
+Mod + Q           # Close window
 ```
 
-It looks cool in screenshots and actually makes me faster once I stopped accidentally closing the wrong window.
+It looks clean, stays fast on battery, and keeps me off the trackpad.
 
-## Backup Strategy
+## What I Stopped Doing
 
-Because I've learned this lesson the hard way:
+- **Over-ricing every pixel:** If a shell or bar config takes more maintenance than my actual projects, it gets cut.
+- **Running random background daemons "just in case":** Every extra systemd unit is future noise. Keep only what earns its RAM.
+- **Skipping dotfile backups:** Dotfiles live in git. Everything replaceable stays out of git.
 
-```bash
-# Dotfiles: Git repo
-# System: Weekly snapshots with Timeshift
-# Important stuff: Synced to cloud
-# My dignity after breaking X11: Unrecoverable
-```
+## Honest Take
 
-## The Reality Check
+Is Arch objectively better than Fedora or Ubuntu? No. Would I recommend it if you just want a laptop that never asks questions? Also no.
 
-Is Arch Linux objectively better than Ubuntu or Fedora? Probably not.
-
-Do I enjoy the control and learning experience? Absolutely.
-
-Would I recommend it to everyone? Hell no. Use what works for you.
-
-But do I use Arch BTW? You bet I do.
-
-## Resources That Saved Me
-
-The [Arch Wiki](https://wiki.archlinux.org/) remains the primary source of truth, while community threads and practical troubleshooting posts are most useful for edge cases and hardware quirks.
-
----
-
-That's my setup. It'll probably change next month when I discover some new tool and spend a weekend integrating it. But that's half the fun, right?
-
-If you're thinking about trying Arch, go for it. Just maybe do it on a weekend when you don't have important deadlines. And keep the wiki open.
+But if you like tight control over your workstation and don't mind reading a man page occasionally, it's hard to beat.
 
 \- Dhanur

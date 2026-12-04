@@ -5,7 +5,7 @@
 base_url = "https://dhanur.me"
 
 title = "dhanur.me"
-description = "Backend systems engineering, distributed architecture, and technical writing from Dhanur — exploring cloud infrastructure, Linux, and developer tools."
+description = "Systems, automation, Linux, and side projects by Dhanur."
 author = "Dhanur"
 
 default_language = "en"

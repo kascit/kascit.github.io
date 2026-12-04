@@ -1,6 +1,6 @@
 +++
 title = "Blog"
-description = "In-depth technical articles covering backend architecture, Linux workflows, container orchestration, and real-world engineering deep-dives."
+description = "Short engineering notes, Linux setups, and debugging writeups from Dhanur."
 template = "section.html"
 sort_by = "date"
 transparent = true
@@ -9,12 +9,10 @@ transparent = true
 link_title = "Welcome"
 +++
 
-This blog is where I publish practical notes from real engineering work. Some posts are detailed technical walkthroughs, some are postmortems of mistakes, and some are snapshots of ideas I wanted to preserve before they disappeared into private notes.
+Running notebook of configs, debugging notes, and things worth keeping outside my shell history. No publishing schedule — I write when something is actually worth sharing.
 
-Think of it as a running engineering notebook rather than a polished publication schedule. If a post helps you solve a problem faster, it did its job.
+{{ <link_card url="/rss.xml" external={false} icon="fa-solid fa-rss" title="RSS Feed" description="Follow new posts without checking manually." contrast={true} /> }}
 
-{{ <link_card url="/rss.xml" external={false} icon="fa-solid fa-rss" title="RSS Feed" description="Subscribe to get new posts as they are published." contrast={true} /> }}
+## Posts
 
-## Latest Posts
-
-Browse the latest entries below, or use [Archive](/archive/) if you prefer a chronological view of everything in one place.
+Browse below, or check the [Archive](/archive/) for a flat list.

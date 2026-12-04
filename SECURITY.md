@@ -33,10 +33,9 @@ Instead, report it privately:
 
 The following are in scope:
 
-- The production site at `dhanur.me` and all `*.dhanur.me` subdomains
+- The production site at `dhanur.me`
 - All code in this repository (templates, scripts, static assets)
 - CSP, Trusted Types, and other security header configurations
-- Authentication flows via `auth.dhanur.me`
 
 The following are **out of scope**:
 

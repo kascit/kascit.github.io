@@ -33,6 +33,15 @@
   transform: none;
 }
 
+/* Suppress button tooltips while their dropdown panel is open */
+[data-dropdown][data-open] .tooltip::before,
+[data-dropdown][data-open] .tooltip::after,
+[data-dropdown][data-open] .tooltip > .tooltip-content {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* PWA Window Controls Overlay - position navbar intelligently
  * On Windows: controls on right, overlay uses titlebar-area-width
  * On macOS: controls on left, overlay uses titlebar-area-x

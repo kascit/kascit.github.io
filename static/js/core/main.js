@@ -4,7 +4,6 @@
 
 import { initResponsive } from "./responsive.js";
 import { initTheme } from "./theme-engine.js";
-import { initAuth } from "../system/auth-integration.js";
 import { initDropdowns } from "../ui/dropdowns.js";
 import { initDrawer } from "../ui/drawer.js";
 import { initServiceWorker } from "../system/service-worker.js";
@@ -79,7 +78,6 @@ function bootstrapSite() {
   // Phase 3: Deferred non-critical background services & keyboard handlers during browser idle.
   runWhenIdle(() => {
     runSafely(() => initCookieConsent(), "cookie consent");
-    runSafely(() => initAuth(document), "auth");
     runSafely(() => initServiceWorker(), "service worker");
     runSafely(() => initExternalLinkUtm(document), "external link utm");
 

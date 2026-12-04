@@ -203,22 +203,43 @@ function createToolbar(languageLabel, copyText) {
 
   setIconClass(copyBtn, "fa-regular fa-clipboard");
 
+  function markCopied() {
+    setIconClass(copyBtn, "fa-solid fa-check");
+    copyBtn.classList.add("copied");
+    copyBtn.setAttribute("title", "Copied!");
+    copyBtn.setAttribute("aria-label", "Copied!");
+    window.setTimeout(() => {
+      setIconClass(copyBtn, "fa-regular fa-clipboard");
+      copyBtn.classList.remove("copied");
+      copyBtn.setAttribute("title", "Copy code");
+      copyBtn.setAttribute("aria-label", "Copy code");
+    }, 1400);
+  }
+
   copyBtn.addEventListener("click", () => {
-    navigator.clipboard
-      .writeText(copyText)
-      .then(() => {
-        setIconClass(copyBtn, "fa-solid fa-check");
-        copyBtn.classList.add("copied");
-        copyBtn.setAttribute("title", "Copied!");
-        window.setTimeout(() => {
-          setIconClass(copyBtn, "fa-regular fa-clipboard");
-          copyBtn.classList.remove("copied");
-          copyBtn.setAttribute("title", "Copy code");
-        }, 1400);
-      })
-      .catch(() => {
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = copyText;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) markCopied();
+        else copyBtn.setAttribute("title", "Unable to copy");
+      } catch {
         copyBtn.setAttribute("title", "Unable to copy");
-      });
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(markCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   });
 
   toolbar.appendChild(langTag);

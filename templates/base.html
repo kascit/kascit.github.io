@@ -82,7 +82,7 @@
     {{ <search config={config} /> }}
 
     <div class="drawer lg:drawer-open">
-        <input id="my-drawer-2" data-drawer-checkbox="true" type="checkbox" class="drawer-toggle" autocomplete="off" />
+        <input id="my-drawer-2" data-drawer-checkbox="true" type="checkbox" class="drawer-toggle" autocomplete="off" aria-label="Toggle navigation menu" />
         <div class="drawer-content flex flex-col min-w-0 pt-16 bg-base-200">
             {% block header %}
             {{ <header config={config} lang={lang} /> }}
@@ -255,7 +255,7 @@
             {% endblock main_content %}
         </div>
 
-        <div id="sidebar" data-sidebar-root="true" class="drawer-side pt-16 z-[60] lg:z-40 {% if is_landing %}lg:hidden{% endif %}">
+        <div id="sidebar" data-sidebar-root="true" class="drawer-side drawer-side-panel pt-16 z-[60] lg:z-40 {% if is_landing %}lg:hidden{% endif %}">
             {{ <drawer_overlay /> }}
             {% if section is defined %}
                 {{ <sidebar config={config} lang={lang} current_path={resolved_current_path} section={section} /> }}

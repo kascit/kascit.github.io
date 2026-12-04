@@ -49,20 +49,19 @@
   }
 
   function probeNetwork() {
-    // Requests under /__runtime/ are excluded from SW handling in static/sw.js.
     var controller = new AbortController();
     var timeoutId = window.setTimeout(function () {
       controller.abort();
     }, PING_TIMEOUT_MS);
 
-    return fetch("/__runtime/ping?ts=" + Date.now(), {
-      method: "GET",
+    return fetch("/?offline_ping=" + Date.now(), {
+      method: "HEAD",
       cache: "no-store",
       credentials: "same-origin",
       signal: controller.signal,
     })
-      .then(function () {
-        return true;
+      .then(function (res) {
+        return res.ok;
       })
       .catch(function () {
         return false;

@@ -156,6 +156,19 @@
         });
       }
 
+      function showEmptyState() {
+        statusEl.textContent = "No share payload found yet. This page works when launched as a share target.";
+        setText(titleEl, "");
+        setText(textEl, "");
+        renderUrl("");
+        renderFiles([]);
+      }
+
+      if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
+        showEmptyState();
+        return;
+      }
+
       fetch("/__runtime/share-target.json", { cache: "no-store" })
         .then(function (res) {
           if (!res.ok) throw new Error("No share payload available");
@@ -168,13 +181,7 @@
           renderFiles(payload.files || []);
           statusEl.textContent = "Share payload received.";
         })
-        .catch(function () {
-          statusEl.textContent = "No share payload found yet. This page works when launched as a share target.";
-          setText(titleEl, "");
-          setText(textEl, "");
-          renderUrl("");
-          renderFiles([]);
-        });
+        .catch(showEmptyState);
     })();
   </script>
 </body>

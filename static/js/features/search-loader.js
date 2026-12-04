@@ -1184,6 +1184,8 @@ function initSearch() {
   $searchInput.addEventListener("keydown", function (e) {
     var items = $searchResultsItems.querySelectorAll(".search-result-item");
     if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
       closeSearchModal();
       return;
     }

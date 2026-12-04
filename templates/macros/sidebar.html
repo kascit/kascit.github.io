@@ -177,73 +177,30 @@
         {% endif %}
     </ul>
 
-    {# Apps grid — visible in sidebar for mobile, collapsible #}
-    <details class="lg:hidden border-t border-base-content/10">
-        <summary class="px-4 py-2 text-sm font-medium cursor-pointer hover:bg-base-200/50 transition-colors flex items-center justify-between">
-            <span>Apps</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 apps-grid-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-        </summary>
-        <div class="apps-grid-panel">
-            <div class="apps-grid-panel-inner px-4 py-3">
-                {{ <apps_grid context="mobile" config={config} /> }}
-            </div>
-        </div>
-    </details>
-
-    {# Account section for mobile #}
-    <div class="px-4 py-3 border-t border-base-content/10 lg:hidden" data-sidebar-account>
-        <div class="flex items-center gap-3">
-            <div data-auth="sidebar-guest-avatar" class="w-9 h-9 rounded-full bg-base-300 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-user text-base-content/75 text-sm"></i>
-            </div>
-            
-            <div data-auth="sidebar-authed-avatar" class="hidden w-9 h-9 rounded-full ring-2 ring-primary ring-offset-base-100 ring-offset-1 overflow-hidden shrink-0">
-                <img alt="Profile" class="w-full h-full object-cover">
-            </div>
-
-            <div class="flex-1 min-w-0">
-                <div class="font-semibold text-sm truncate" data-auth="sidebar-name">Guest</div>
-                <div class="text-xs opacity-60 truncate" data-auth="sidebar-email">Not signed in</div>
-            </div>
-
-            {% if config.extra and config.extra.theme is defined %}
-                {% set disable_theme_toggle = config.extra.theme.disable_toggle | default(value=config.extra.disable_theme_toggle | default(value=false)) %}
-            {% else %}
-                {% set disable_theme_toggle = config.extra.disable_theme_toggle | default(value=false) %}
-            {% endif %}
-            {% if not disable_theme_toggle %}
-            <div id="theme-toggle-mobile" class="theme-switcher bg-base-300/60 text-xs font-medium">
-                <button data-theme-mode="light" class="theme-switcher-btn rounded-md px-2 py-1.5 cursor-pointer" aria-label="Light theme">
-                    <i class="fa-solid fa-sun"></i>
+    {# Theme Switcher for mobile drawer #}
+    {% if config.extra and config.extra.theme is defined %}
+        {% set disable_theme_toggle = config.extra.theme.disable_toggle | default(value=config.extra.disable_theme_toggle | default(value=false)) %}
+    {% else %}
+        {% set disable_theme_toggle = config.extra.disable_theme_toggle | default(value=false) %}
+    {% endif %}
+    {% if not disable_theme_toggle %}
+    <div class="px-4 py-3 border-t border-base-content/10 lg:hidden">
+        <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-medium opacity-70">Theme</span>
+            <div id="theme-toggle-mobile" class="theme-switcher bg-base-300/60 text-xs font-medium p-0.5 rounded-lg flex items-center gap-0.5">
+                <button type="button" data-theme-mode="light" class="theme-switcher-btn rounded-md px-2.5 py-1.5 cursor-pointer" aria-label="Light theme">
+                    <i class="fa-solid fa-sun mr-1"></i>Light
                 </button>
-                <button data-theme-mode="dark" class="theme-switcher-btn rounded-md px-2 py-1.5 cursor-pointer" aria-label="Dark theme">
-                    <i class="fa-solid fa-moon"></i>
+                <button type="button" data-theme-mode="dark" class="theme-switcher-btn rounded-md px-2.5 py-1.5 cursor-pointer" aria-label="Dark theme">
+                    <i class="fa-solid fa-moon mr-1"></i>Dark
                 </button>
-                <button data-theme-mode="auto" class="theme-switcher-btn rounded-md px-2 py-1.5 cursor-pointer" aria-label="Auto theme">
-                    <i class="fa-solid fa-circle-half-stroke"></i>
+                <button type="button" data-theme-mode="auto" class="theme-switcher-btn rounded-md px-2.5 py-1.5 cursor-pointer" aria-label="Auto theme">
+                    <i class="fa-solid fa-circle-half-stroke mr-1"></i>Auto
                 </button>
             </div>
-            {% endif %}
-        </div>
-
-        <!-- Credits display for mobile sidebar -->
-        <div class="hidden mt-2 flex items-center justify-between text-xs px-1" data-auth="sidebar-credits-row">
-            <span class="flex items-center gap-1.5 opacity-70">
-                <span>🪙</span>
-                <span data-auth="sidebar-credits-balance">—</span>
-                <span class="opacity-60">credits</span>
-            </span>
-            <span class="opacity-40 text-[10px]" data-auth="sidebar-credits-reset"></span>
-        </div>
-        
-        <div class="mt-2 flex gap-2">
-            <a href="https://auth.dhanur.me/" class="btn btn-primary btn-sm flex-1 hover:no-underline" data-auth="sidebar-login-btn">Sign In</a>
-            <button type="button" class="btn btn-ghost btn-sm flex-1 text-error/80 hover:text-error hidden" data-auth="sidebar-logout-btn">Sign Out</button>
-            <a href="https://auth.dhanur.me/" class="btn btn-ghost btn-sm flex-1 hidden hover:no-underline" data-auth="sidebar-account-btn">Account</a>
         </div>
     </div>
+    {% endif %}
 
     {{ <footer config={config} /> }}
 </div>

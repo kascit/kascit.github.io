@@ -8,17 +8,14 @@
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
-    "tabbed",
     "standalone",
     "minimal-ui",
-    "fullscreen",
     "browser"
   ],
   "lang": "en",
   "dir": "ltr",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
-  "orientation": "portrait",
+  "theme_color": "#010409",
+  "background_color": "#010409",
   "prefer_related_applications": false,
   "related_applications": [],
   "icons": [
@@ -93,31 +90,9 @@
       ]
     }
   ],
-  "scope_extensions": [
-    { "type": "origin", "origin": "https://social.dhanur.me" },
-    { "type": "origin", "origin": "https://up.dhanur.me" },
-    { "type": "origin", "origin": "https://auth.dhanur.me" },
-    { "type": "origin", "origin": "https://linkr.dhanur.me" },
-    { "type": "origin", "origin": "https://tasks.dhanur.me" }
-  ],
-  "tab_strip": {
-    "home_tab": {
-      "scope_patterns": [
-        {
-          "pathname": "/*"
-        }
-      ]
-    }
-  },
   "launch_handler": {
     "client_mode": "focus-existing"
   },
-  "protocol_handlers": [
-    {
-      "protocol": "web+dhanur",
-      "url": "/handler/?q=%s"
-    }
-  ],
   "share_target": {
     "action": "/share-target/",
     "method": "POST",

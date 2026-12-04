@@ -87,10 +87,9 @@
       })();
     </script>
     <meta name="application-name" content="{{ config.title | default(value='dhanur.me') }}">
+    <meta name="color-scheme" content="light dark">
 
-    <link rel="preconnect" href="https://auth.dhanur.me" crossorigin>
     <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>
-    <link rel="preconnect" href="https://analytics.ahrefs.com" crossorigin>
     {% if current_url == config.base_url or current_url == config.base_url ~ "/" %}
     <link rel="preload" as="image" href="{{ get_url(path="images/landing/whood-light.jpg") | safe }}" fetchpriority="high" media="(prefers-color-scheme: light)">
     <link rel="preload" as="image" href="{{ get_url(path="images/landing/whood.jpg") | safe }}" fetchpriority="high" media="(prefers-color-scheme: dark)">
@@ -202,7 +201,8 @@
     {{ <meta_tags config={config} current_url={current_url} resolved_title={resolved_title} resolved_description={resolved_description} resolved_meta_type={resolved_meta_type} page={page} /> }}
     {{ <website_schema config={config} /> }}
 
-    <meta name="theme-color" content="{{ theme_color }}">
+    <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
 
     {% if config.generate_feeds %}
     <link rel="alternate" type="application/rss+xml" title="{{ config.title | default(value='RSS Feed') }}" href="{{ get_url(path='rss.xml', trailing_slash=false) | safe }}" />

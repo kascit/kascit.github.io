@@ -158,7 +158,7 @@ x = true
 # ASK AI
 # =============================================================================
 [extra.ai]
-enabled = true
+enabled = false
 label = "Ask AI about this"
 endpoint = ""
 profile_url = "/data/ask-ai-profile.json"
@@ -167,10 +167,10 @@ include_page_context = true
 include_profile_context = true
 max_context_chunks = 4
 max_headings = 8
-require_auth = true
-credit_cost = 20
-guest_message = "Sign in to use Ask AI"
-trusted_endpoint_hosts = ["dhanur.me", "auth.dhanur.me"]
+require_auth = false
+credit_cost = 0
+guest_message = ""
+trusted_endpoint_hosts = ["dhanur.me"]
 
 # =============================================================================
 # SOCIAL META

@@ -58,9 +58,19 @@ function resolveColorset(val) {
 
 function applyTheme(resolvedTheme) {
   const daisyTheme = THEME_MAP[resolvedTheme] || resolvedTheme;
+  const themeColor = THEME_CANVAS_MAP[resolvedTheme] || THEME_CANVAS_MAP.dark;
   document.documentElement.setAttribute("data-theme", daisyTheme);
-  document.documentElement.style.backgroundColor =
-    THEME_CANVAS_MAP[resolvedTheme] || THEME_CANVAS_MAP.dark;
+  document.documentElement.style.backgroundColor = themeColor;
+
+  let dynamicMeta = document.querySelector('meta[name="theme-color"][data-dynamic-theme-color="true"]');
+  if (!dynamicMeta) {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    dynamicMeta = document.createElement("meta");
+    dynamicMeta.setAttribute("name", "theme-color");
+    dynamicMeta.setAttribute("data-dynamic-theme-color", "true");
+    document.head.appendChild(dynamicMeta);
+  }
+  dynamicMeta.setAttribute("content", themeColor);
 
   if (resolvedTheme === "dark") {
     document.documentElement.classList.add("dark");

@@ -79,21 +79,17 @@ subtitle = "Dive into my work, thoughts, and technical journey"
 [[extra.showcase_section.tabs]]
 name = "Projects"
 title = "My Work & Creations"
-description = "A comprehensive portfolio of production services, development tools, and experimental prototypes."
-# Note: You need to add an image at static/images/projects.jpg or remove this line
-# image = "/images/projects.jpg"
+description = "A portfolio of systems tooling, automation pipelines, Android apps, and hands-on experiments."
 
 [[extra.showcase_section.tabs]]
 name = "Blog"
 title = "Technical Writing & Insights"
-description = "In-depth articles covering architecture patterns, infrastructure automation, and engineering workflows."
-# image = "/images/blog.jpg"
+description = "Notes on architecture patterns, Linux infrastructure, and engineering workflows."
 
 [[extra.showcase_section.tabs]]
 name = "About"
 title = "Behind the Code"
 description = "Background information, current technical focus areas, and the core philosophies that drive my work."
-# image = "/images/about.jpg"
 
 # -----------------------------------------------------------------------------
 # CALL TO ACTION

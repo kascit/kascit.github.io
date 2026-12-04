@@ -17,7 +17,7 @@
       "thumbnail_image": "/images/projects/pulse.png",
       "thumbnail_alt": "Pulse project preview",
       "lang": "TypeScript · JavaScript",
-      "status": "live",
+      "status": "archived",
       "techs": [
         "TypeScript",
         "JavaScript",
@@ -34,7 +34,7 @@
         "systems"
       ],
       "github_url": "https://github.com/kascit/pulse",
-      "live_url": "https://pulse.dhanur.me/",
+      "live_url": "",
       "repo_language": "TypeScript",
       "repo_topics": [],
       "repo_updated_at": "2026-09-12T08:51:01Z",
@@ -58,7 +58,7 @@
         "Centralized identity management"
       ],
       "lang": "JavaScript · HTML",
-      "status": "live",
+      "status": "archived",
       "techs": [
         "JavaScript",
         "HTML",
@@ -74,7 +74,7 @@
         "systems"
       ],
       "github_url": "https://github.com/kascit/authy",
-      "live_url": "https://auth.dhanur.me/",
+      "live_url": "",
       "repo_language": "JavaScript",
       "repo_topics": [],
       "repo_updated_at": "2026-11-23T03:36:11Z",
@@ -99,7 +99,7 @@
         "In-memory 45-minute rolling window for history"
       ],
       "lang": "Go · JavaScript",
-      "status": "live",
+      "status": "archived",
       "techs": [
         "Go",
         "JavaScript",
@@ -116,7 +116,7 @@
         "tooling"
       ],
       "github_url": "https://github.com/kascit/up",
-      "live_url": "https://up.dhanur.me/",
+      "live_url": "",
       "repo_language": "Go",
       "repo_topics": [],
       "repo_updated_at": "2026-10-02T13:47:21Z",
@@ -347,7 +347,7 @@
       "extended_description": "Built as a production-grade demonstration of the centralized Dhanur UI component system. Incorporates seamless theming, robust keyboard shortcuts, and local workflow persistence.",
       "role": "Productivity Tool",
       "lang": "Java · HTML",
-      "status": "live",
+      "status": "archived",
       "highlights": [
         "Full CRUD operations with pagination",
         "OpenAPI/Swagger documentation",
@@ -369,7 +369,7 @@
         "devops"
       ],
       "github_url": "https://github.com/kascit/tasks",
-      "live_url": "https://tasks.dhanur.me/app/index.html",
+      "live_url": "",
       "repo_language": "Java",
       "repo_topics": [
         "api",
@@ -404,7 +404,7 @@
       "extended_description": "Linkr provides robust sub-link routing for my personal domains. Features a slick UI built top to bottom with the new Dhanur UI component library.",
       "role": "Infrastructure Service",
       "lang": "Rust · HTML",
-      "status": "live",
+      "status": "archived",
       "highlights": [
         "Lightning-fast Rust backend with Axum",
         "Smart deduplication and auto-cleanup",
@@ -426,7 +426,7 @@
         "portfolio"
       ],
       "github_url": "https://github.com/kascit/linkr",
-      "live_url": "https://linkr.dhanur.me/",
+      "live_url": "",
       "repo_language": "Rust",
       "repo_topics": [],
       "repo_updated_at": "2026-11-23T03:35:42Z",
@@ -445,7 +445,7 @@
       "extended_description": "This is my practical junk drawer: tiny CLIs, helper scripts, and quality-of-life automations I keep building whenever something feels repetitive.",
       "role": "Personal Utility Suite",
       "lang": "HTML",
-      "status": "live",
+      "status": "archived",
       "highlights": [
         "Personal tools focused on daily workflow friction",
         "Small utilities designed for fast iteration",
@@ -473,7 +473,7 @@
       "repo_updated_at": "2026-09-14T07:29:23Z",
       "repo_archived": false,
       "repo_stars": 0,
-      "live_url": "https://dhanur.me/stuff/",
+      "live_url": "",
       "repo_forks": 0,
       "repo_open_issues": 0,
       "repo_license": ""

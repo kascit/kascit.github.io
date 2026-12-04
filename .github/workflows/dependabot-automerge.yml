@@ -25,5 +25,5 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           gh pr review "$PR_URL" --approve -b "Auto-approved automated workflow PR." || true
-          gh pr merge "$PR_URL" --auto --squash --delete-branch || true
+          gh pr merge "$PR_URL" --auto --squash --delete-branch || gh pr merge "$PR_URL" --squash --delete-branch || true
 

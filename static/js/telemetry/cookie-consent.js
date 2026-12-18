@@ -9,6 +9,7 @@ import { getConfig } from "../core/config.js";
 import { readCookie, writeCookie } from "./cookie-utils.js";
 import { initGtag } from "./gtag-init.js";
 import { appendScriptOnce } from "../core/resource-loader.js";
+import { initSentry } from "./sentry-feedback.js";
 
 const CONSENT_COOKIE_KEY = "site_cookie_consent_v1";
 const CONSENT_COOKIE_MAX_AGE = 60 * 60 * 24 * 180;
@@ -62,26 +63,6 @@ function loadGoogleAnalytics(gtagId) {
   });
 }
 
-function loadSentry(scriptUrl) {
-  if (!scriptUrl || window.__sentryInitialized) return;
-
-  appendScriptOnce({
-    src: scriptUrl,
-    async: true,
-    crossOrigin: "anonymous",
-    onLoad: () => {
-      if (!window.Sentry) return;
-
-      window.Sentry.init({
-        tracesSampleRate: 1.0,
-        replaysSessionSampleRate: 0.1,
-        replaysOnErrorSampleRate: 1.0,
-      });
-      window.__sentryInitialized = true;
-    },
-  });
-}
-
 function isValidChoice(value) {
   return value === CONSENT_ALL || value === CONSENT_NECESSARY;
 }
@@ -94,7 +75,7 @@ function getSavedChoice() {
 function applyChoice(choice, config) {
   if (choice === CONSENT_ALL) {
     loadGoogleAnalytics(config.gtagId || "");
-    loadSentry(config.sentryScriptUrl || "");
+    initSentry(config.sentryScriptUrl || "");
     return;
   }
 

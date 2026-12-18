@@ -78,6 +78,15 @@ function bootstrapSite() {
   // Phase 3: Deferred non-critical background services & keyboard handlers during browser idle.
   runWhenIdle(() => {
     runSafely(() => initCookieConsent(), "cookie consent");
+    if (has("[data-report-bug]")) {
+      runSafely(
+        () =>
+          import("../telemetry/sentry-feedback.js").then((mod) =>
+            mod.initBugReportTriggers(),
+          ),
+        "bug report triggers",
+      );
+    }
     runSafely(() => initServiceWorker(), "service worker");
     runSafely(() => initExternalLinkUtm(document), "external link utm");
 

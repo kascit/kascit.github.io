@@ -21,7 +21,25 @@
 #scroll-to-top {
   /* Below mobile drawer panel (z-60); hidden when drawer is open */
   position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
   z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 18%);
+}
+
+#scroll-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 body.drawer-mobile-open #scroll-to-top {

@@ -5,8 +5,7 @@ on:
   workflow_run:
     workflows:
       - "CI - Build & Test"
-      - "Lint & Quality"
-    types: [completed]
+    types: [requested]
   workflow_dispatch:
 
 permissions:
@@ -19,27 +18,24 @@ concurrency:
 
 jobs:
   automerge:
-    name: Auto-Merge Verified Automated PRs
+    name: Enable Automated Auto-Merge
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (
-        github.event.workflow_run.event == 'pull_request' &&
-        github.event.workflow_run.conclusion == 'success'
-      )
+      github.event.workflow_run.event == 'pull_request'
     steps:
-      - name: Merge automated PRs with passing checks
+      - name: Enable native auto-merge for eligible automated PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
 
-          prs_json="$(gh pr list --repo "$REPO" --state open --json number,isDraft,isCrossRepository,headRefName,headRefOid,author)"
+          prs_json="$(gh pr list --repo "$REPO" --state open --json number,isDraft,isCrossRepository,headRefName,autoMergeRequest,author)"
           candidates="$(jq -r '
             .[]
-            | select(.isDraft == false and .isCrossRepository == false)
+            | select(.isDraft == false and .isCrossRepository == false and .autoMergeRequest == null)
             | select(
                 .author.login == "app/dependabot" or
                 .author.login == "dependabot[bot]" or
@@ -47,32 +43,16 @@ jobs:
                 .author.login == "github-actions[bot]" or
                 (.headRefName | startswith("dependabot/"))
               )
-            | "\(.number)\t\(.headRefOid)\t\(.headRefName)"
+            | "\(.number)\t\(.headRefName)"
           ' <<<"$prs_json")"
 
           if [ -z "$candidates" ]; then
-            echo "No eligible open automated PRs found."
+            echo "No eligible open automated PRs need auto-merge enabled."
             exit 0
           fi
 
-          while IFS=$'\t' read -r pr sha branch; do
+          while IFS=$'\t' read -r pr branch; do
             [ -n "$pr" ] || continue
-            echo "Checking PR #${pr} (${branch} @ ${sha})..."
-
-            checks_json="$(gh api "repos/${REPO}/commits/${sha}/check-runs?per_page=100")"
-
-            in_progress="$(jq '[.check_runs[] | select(.status != "completed")] | length' <<<"$checks_json")"
-            failed="$(jq '[.check_runs[] | select(.status == "completed" and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] | length' <<<"$checks_json")"
-            ci_ok="$(jq '[.check_runs[] | select(.name == "Build & Validate" and .status == "completed" and .conclusion == "success")] | length' <<<"$checks_json")"
-            lint_ok="$(jq '[.check_runs[] | select(.name == "Super-Linter" and .status == "completed" and .conclusion == "success")] | length' <<<"$checks_json")"
-            quality_ok="$(jq '[.check_runs[] | select(.name == "Integrated Quality Checks" and .status == "completed" and .conclusion == "success")] | length' <<<"$checks_json")"
-
-            echo "  in_progress=${in_progress} failed=${failed} ci_ok=${ci_ok} lint_ok=${lint_ok} quality_ok=${quality_ok}"
-
-            if [ "$in_progress" -eq 0 ] && [ "$failed" -eq 0 ] && [ "$ci_ok" -ge 1 ] && [ "$lint_ok" -ge 1 ] && [ "$quality_ok" -ge 1 ]; then
-              echo "All checks green for PR #${pr}; squash-merging..."
-              gh pr merge "$pr" --repo "$REPO" --squash --delete-branch
-            else
-              echo "PR #${pr} is not ready to merge yet; skipping."
-            fi
+            echo "Enabling auto-merge for PR #${pr} (${branch})..."
+            gh pr merge "$pr" --repo "$REPO" --auto --squash --delete-branch
           done <<<"$candidates"

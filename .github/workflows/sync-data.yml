@@ -74,13 +74,30 @@ jobs:
             data-sync
             automation
 
-      - name: Merge PR and trigger deploy
+      - name: Enable Auto-Merge, Trigger Checks, and Deploy on Merge
         if: steps.sync.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch || 'chore/auto-sync-project-metadata' }}
         run: |
           set -euo pipefail
-          gh pr merge --squash --delete-branch "$PR_NUMBER"
-          gh workflow run deploy.yml --ref main
-          gh workflow run raw-mirror.yml --ref main
+          gh pr merge --auto --squash --delete-branch "$PR_NUMBER"
+          gh workflow run ci.yml --ref "$PR_BRANCH"
+          gh workflow run linter.yml --ref "$PR_BRANCH"
+
+          for _ in $(seq 1 20); do
+            sleep 15
+            state="$(gh pr view "$PR_NUMBER" --json state -q '.state')"
+            if [ "$state" = "MERGED" ]; then
+              echo "PR #${PR_NUMBER} merged; triggering deploy and raw-mirror..."
+              gh workflow run deploy.yml --ref main
+              gh workflow run raw-mirror.yml --ref main
+              exit 0
+            fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "PR #${PR_NUMBER} was closed without merge."
+              exit 0
+            fi
+          done
+          echo "PR #${PR_NUMBER} checks still running; auto-merge will complete once checks finish."

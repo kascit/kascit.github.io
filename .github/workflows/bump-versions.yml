@@ -154,20 +154,6 @@ jobs:
             git --no-pager diff -- "$file"
           fi
 
-      - name: Setup build environment for validation
-        if: steps.update.outputs.changed == 'true'
-        uses: ./.github/actions/setup-build-env
-        with:
-          install-imagemagick: "true"
-
-      - name: Validate build with bumped versions
-        if: steps.update.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          just ci-build
-          rm -rf public tools/tailwindcss
-          git checkout -- content/ data/ src/ static/
-
       - name: Import GPG Key
         if: steps.update.outputs.changed == 'true'
         id: import-gpg
@@ -189,7 +175,7 @@ jobs:
           commit-message: "chore: bump tool versions"
           title: "chore: bump tool versions"
           body: |
-            Automated weekly bump of tool versions in `versions.env` (validated via `just ci-build`).
+            Automated weekly bump of tool versions in `versions.env`.
 
             - Zola: ${{ steps.latest.outputs.zola }}
             - Tailwind: ${{ steps.latest.outputs.tailwind }}
@@ -207,11 +193,14 @@ jobs:
             dependencies
             automation
 
-      - name: Merge validated PR
+      - name: Enable Auto-Merge and Trigger Required Checks
         if: steps.update.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch || 'chore/bump-tool-versions' }}
         run: |
           set -euo pipefail
-          gh pr merge --squash --delete-branch "$PR_NUMBER"
+          gh pr merge --auto --squash --delete-branch "$PR_NUMBER"
+          gh workflow run ci.yml --ref "$PR_BRANCH"
+          gh workflow run linter.yml --ref "$PR_BRANCH"

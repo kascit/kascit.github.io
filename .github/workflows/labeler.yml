@@ -3,7 +3,12 @@ name: "Pull Request Labeler"
 
 on:
   pull_request:
+    branches: [main]
     types: [opened, synchronize, reopened]
+    paths-ignore:
+      - "versions.env"
+      - "data/projects.json"
+      - "content/projects/**"
 
 permissions:
   contents: read

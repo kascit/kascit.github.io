@@ -19,7 +19,7 @@ jobs:
   bump:
     name: Bump versions.env
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -128,6 +128,7 @@ jobs:
           PY
 
       - name: Update versions.env
+        id: update
         run: |
           set -euo pipefail
 
@@ -144,10 +145,31 @@ jobs:
           sed -i -E "s/^ESLINT_VERSION=.*/ESLINT_VERSION=${{ steps.latest.outputs.eslint }}/" "$file"
           sed -i -E "s/^STYLELINT_VERSION=.*/STYLELINT_VERSION=${{ steps.latest.outputs.stylelint }}/" "$file"
 
-          echo "Updated versions.env:"
-          cat "$file"
+          if git diff --quiet -- "$file"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No version changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Updated versions.env:"
+            git --no-pager diff -- "$file"
+          fi
+
+      - name: Setup build environment for validation
+        if: steps.update.outputs.changed == 'true'
+        uses: ./.github/actions/setup-build-env
+        with:
+          install-imagemagick: "true"
+
+      - name: Validate build with bumped versions
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          just ci-build
+          rm -rf public tools/tailwindcss
+          git checkout -- content/ data/ src/ static/
 
       - name: Import GPG Key
+        if: steps.update.outputs.changed == 'true'
         id: import-gpg
         uses: crazy-max/ghaction-import-gpg@v7
         with:
@@ -157,15 +179,17 @@ jobs:
           git_commit_gpgsign: true
 
       - name: Create pull request
+        if: steps.update.outputs.changed == 'true'
         id: cpr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           author: "${{ steps.import-gpg.outputs.name }} <${{ steps.import-gpg.outputs.email }}>"
           committer: "${{ steps.import-gpg.outputs.name }} <${{ steps.import-gpg.outputs.email }}>"
+          add-paths: versions.env
           commit-message: "chore: bump tool versions"
           title: "chore: bump tool versions"
           body: |
-            Automated weekly bump of tool versions in `versions.env`.
+            Automated weekly bump of tool versions in `versions.env` (validated via `just ci-build`).
 
             - Zola: ${{ steps.latest.outputs.zola }}
             - Tailwind: ${{ steps.latest.outputs.tailwind }}
@@ -183,18 +207,11 @@ jobs:
             dependencies
             automation
 
-      - name: Enable Auto-Merge
-        if: steps.cpr.outputs.pull-request-operation != 'closed'
+      - name: Merge validated PR
+        if: steps.update.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
-          gh pr merge --auto --squash --delete-branch "${{ steps.cpr.outputs.pull-request-number }}" || gh pr merge --squash --delete-branch "${{ steps.cpr.outputs.pull-request-number }}" || true
-
-      - name: Trigger CI Checks
-        if: steps.cpr.outputs.pull-request-operation != 'closed'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          branch="${{ steps.cpr.outputs.pull-request-branch || 'chore/bump-tool-versions' }}"
-          gh workflow run ci.yml --ref "$branch" || true
-          gh workflow run linter.yml --ref "$branch" || true
+          set -euo pipefail
+          gh pr merge --squash --delete-branch "$PR_NUMBER"

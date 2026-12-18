@@ -6,7 +6,7 @@ const path = require("path");
 const {
   ROOT,
   resolveImageMagickCommand,
-  runMagick,
+  runCapture,
   assertInsideRoot,
 } = require("./lib/shared");
 
@@ -86,44 +86,83 @@ async function runPool(items, concurrency, fn) {
   return Promise.all(results);
 }
 
-function runMagickAsync(command, args) {
+function resolveRsvgConvertCommand() {
+  const result = runCapture("rsvg-convert", ["--version"]);
+  return result.status === 0 ? "rsvg-convert" : "";
+}
+
+function prepareHighResSvg(srcSvgPath, genDir) {
+  const raw = fs.readFileSync(srcSvgPath, "utf8");
+  const viewBoxMatch = raw.match(
+    /viewBox\s*=\s*["']\s*[\d.+-]+\s+[\d.+-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i,
+  );
+  const vbWidth = viewBoxMatch ? Number.parseFloat(viewBoxMatch[1]) : 23;
+  const vbHeight = viewBoxMatch ? Number.parseFloat(viewBoxMatch[2]) : 10;
+  const targetWidth = 2048;
+  const targetHeight = Math.max(1, Math.round((targetWidth * vbHeight) / vbWidth));
+
+  let scaled = raw.replace(
+    /<svg\b([^>]*)>/i,
+    (_match, attrs) => {
+      const cleaned = attrs
+        .replace(/\s+width\s*=\s*["'][^"']*["']/gi, "")
+        .replace(/\s+height\s*=\s*["'][^"']*["']/gi, "");
+      return `<svg width="${targetWidth}" height="${targetHeight}"${cleaned}>`;
+    },
+  );
+  if (scaled === raw) {
+    scaled = raw;
+  }
+
+  const outPath = path.join(genDir, "source-hires.svg");
+  fs.writeFileSync(outPath, scaled, "utf8");
+  return outPath;
+}
+
+function runProcessAsync(command, args, timeoutMs = 30000) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: "ignore", shell: false });
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      reject(new Error(`${command} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
     child.on("close", (code) => {
+      clearTimeout(timer);
       if (code === 0) resolve();
-      else reject(new Error(`ImageMagick failed with code ${code}`));
+      else reject(new Error(`${command} failed with code ${code}`));
     });
-    child.on("error", reject);
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
   });
 }
 
-function renderIconAsync(
-  command,
-  src,
-  size,
-  bg,
-  out,
-  glyphPercent,
-  glyphColor,
-  shape = "squircle",
-) {
-  const glyphWidth = Math.floor((size * glyphPercent) / 100);
-  const max = size - 1;
-  const radius = radiusPx(size);
+function runMagickAsync(command, args) {
+  return runProcessAsync(command, args);
+}
 
-  if (bg === "none") {
-    return runMagickAsync(command, [
-      "-size",
-      `${size}x${size}`,
-      "xc:none",
+function rasterizeGlyphsAsync(rsvgCommand, srcSvg, widths, genDir) {
+  const rasterMap = new Map();
+  return runPool([...widths], CONCURRENCY, async (glyphWidth) => {
+    const outPath = path.join(genDir, `glyph-${glyphWidth}.png`);
+    await runProcessAsync(rsvgCommand, [
+      "-w",
+      String(glyphWidth),
+      "--keep-aspect-ratio",
+      srcSvg,
+      "-o",
+      outPath,
+    ]);
+    rasterMap.set(glyphWidth, outPath);
+  }).then(() => rasterMap);
+}
+
+function buildGlyphLayerArgs(src, glyphWidth, glyphColor, preRasterizedPath) {
+  if (preRasterizedPath) {
+    return [
       "(",
-      "-density",
-      "1200",
-      "-background",
-      "none",
-      src,
-      "-resize",
-      `${glyphWidth}x`,
+      preRasterizedPath,
       "-alpha",
       "set",
       "-channel",
@@ -134,70 +173,10 @@ function renderIconAsync(
       "100",
       "+channel",
       ")",
-      "-gravity",
-      "center",
-      "-compose",
-      "over",
-      "-composite",
-      "-colorspace",
-      "sRGB",
-      "-type",
-      "TrueColorMatte",
-      "-define",
-      "png:color-type=6",
-      out,
-    ]);
+    ];
   }
-
-  if (shape === "square") {
-    return runMagickAsync(command, [
-      "-size",
-      `${size}x${size}`,
-      `xc:${bg}`,
-      "(",
-      "-density",
-      "1200",
-      "-background",
-      "none",
-      src,
-      "-resize",
-      `${glyphWidth}x`,
-      "-alpha",
-      "set",
-      "-channel",
-      "RGB",
-      "-fill",
-      glyphColor,
-      "-colorize",
-      "100",
-      "+channel",
-      ")",
-      "-gravity",
-      "center",
-      "-compose",
-      "over",
-      "-composite",
-      "-colorspace",
-      "sRGB",
-      "-type",
-      "TrueColorMatte",
-      "-define",
-      "png:color-type=6",
-      out,
-    ]);
-  }
-
-  return runMagickAsync(command, [
-    "-size",
-    `${size}x${size}`,
-    "xc:none",
-    "-fill",
-    bg,
-    "-draw",
-    `roundrectangle 0,0,${max},${max},${radius},${radius}`,
+  return [
     "(",
-    "-density",
-    "1200",
     "-background",
     "none",
     src,
@@ -213,6 +192,31 @@ function renderIconAsync(
     "100",
     "+channel",
     ")",
+  ];
+}
+
+function renderIconAsync(
+  command,
+  src,
+  size,
+  bg,
+  out,
+  glyphPercent,
+  glyphColor,
+  shape = "squircle",
+  rasterMap = null,
+) {
+  const glyphWidth = Math.floor((size * glyphPercent) / 100);
+  const max = size - 1;
+  const radius = radiusPx(size);
+  const preRasterizedPath = rasterMap ? rasterMap.get(glyphWidth) : null;
+  const glyphArgs = buildGlyphLayerArgs(
+    src,
+    glyphWidth,
+    glyphColor,
+    preRasterizedPath,
+  );
+  const outputArgs = [
     "-gravity",
     "center",
     "-compose",
@@ -220,12 +224,79 @@ function renderIconAsync(
     "-composite",
     "-colorspace",
     "sRGB",
+    "-depth",
+    "8",
     "-type",
     "TrueColorMatte",
     "-define",
     "png:color-type=6",
     out,
+  ];
+
+  if (bg === "none") {
+    return runMagickAsync(command, [
+      "-size",
+      `${size}x${size}`,
+      "xc:none",
+      ...glyphArgs,
+      ...outputArgs,
+    ]);
+  }
+
+  if (shape === "square") {
+    return runMagickAsync(command, [
+      "-size",
+      `${size}x${size}`,
+      `xc:${bg}`,
+      ...glyphArgs,
+      ...outputArgs,
+    ]);
+  }
+
+  return runMagickAsync(command, [
+    "-size",
+    `${size}x${size}`,
+    "xc:none",
+    "-fill",
+    bg,
+    "-draw",
+    `roundrectangle 0,0,${max},${max},${radius},${radius}`,
+    ...glyphArgs,
+    ...outputArgs,
   ]);
+}
+
+function verifyIconSharpness(command, iconPath) {
+  const dimResult = runCapture(command, [iconPath, "-format", "%wx%h", "info:"]);
+  if (dimResult.status !== 0 || (dimResult.stdout || "").trim() !== "512x512") {
+    throw new Error(
+      `Icon dimension check failed for ${iconPath}: got '${(dimResult.stdout || "").trim()}'`,
+    );
+  }
+
+  const blurResult = runCapture(command, [
+    iconPath,
+    "-alpha",
+    "off",
+    "-colorspace",
+    "Gray",
+    "-fx",
+    "(u>0.05 && u<0.95)?1:0",
+    "-format",
+    "%[fx:mean]",
+    "info:",
+  ]);
+  if (blurResult.status !== 0) {
+    throw new Error(
+      `Icon sharpness check failed for ${iconPath}: ${(blurResult.stderr || "").trim()}`,
+    );
+  }
+  const midtoneFrac = Number.parseFloat((blurResult.stdout || "").trim());
+  if (!Number.isFinite(midtoneFrac) || midtoneFrac >= 0.01) {
+    throw new Error(
+      `Generated icon appears blurry (${iconPath}: midtone fraction=${midtoneFrac}, expected < 0.01). Check SVG rasterizer.`,
+    );
+  }
 }
 
 function copyAlias(src, dst) {
@@ -390,18 +461,30 @@ async function main() {
     shape: "square",
   });
 
+  const rsvgCommand = resolveRsvgConvertCommand();
+  const uniqueGlyphWidths = new Set(
+    tasks.map((t) => Math.floor((t.size * t.glyphPercent) / 100)),
+  );
+  const rasterMap = rsvgCommand
+    ? await rasterizeGlyphsAsync(rsvgCommand, SRC_SVG, uniqueGlyphWidths, GEN_DIR)
+    : null;
+  const fallbackSvg = rasterMap ? SRC_SVG : prepareHighResSvg(SRC_SVG, GEN_DIR);
+
   await runPool(tasks, CONCURRENCY, (t) =>
     renderIconAsync(
       command,
-      t.src,
+      fallbackSvg,
       t.size,
       t.bg,
       t.out,
       t.glyphPercent,
       t.glyphColor,
       t.shape,
+      rasterMap,
     ),
   );
+
+  verifyIconSharpness(command, path.join(ICON_DIR, "icon-512x512-maskable.png"));
 
   copyAlias(
     path.join(ICON_DIR, "apple-touch-icon-180x180.png"),

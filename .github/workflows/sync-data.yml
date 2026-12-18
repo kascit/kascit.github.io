@@ -1,5 +1,6 @@
 ---
 name: Data Sync
+
 on:
   schedule:
     - cron: "0 0 * * 0" # Run weekly on Sunday at midnight UTC
@@ -10,24 +11,44 @@ permissions:
   contents: write # Needed to commit back to the repo
   pull-requests: write # Needed to create pull request
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sync-projects:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - name: Run GitHub Data Sync
+      - name: Run GitHub Data Sync and validate generated pages
+        id: sync
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/sync-project-data.js
+        run: |
+          set -euo pipefail
+          node scripts/sync-project-data.js
+          node scripts/validate-project-data.js
+          node scripts/sync-project-pages.js
+
+          if git diff --quiet -- data/projects.json content/projects && [ -z "$(git ls-files --others --exclude-standard -- content/projects)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No project metadata changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short -- data/projects.json content/projects
+          fi
 
       # Note: Reused BUMP_PRIVATE_GPG key for signing data sync commits
       - name: Import GPG Key
+        if: steps.sync.outputs.changed == 'true'
         id: import-gpg
         uses: crazy-max/ghaction-import-gpg@v7
         with:
@@ -37,6 +58,7 @@ jobs:
           git_commit_gpgsign: true
 
       - name: Create Pull Request
+        if: steps.sync.outputs.changed == 'true'
         id: cpr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
@@ -52,18 +74,13 @@ jobs:
             data-sync
             automation
 
-      - name: Enable Auto-Merge
-        if: steps.cpr.outputs.pull-request-operation != 'closed'
+      - name: Merge PR and trigger deploy
+        if: steps.sync.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
-          gh pr merge --auto --squash --delete-branch "${{ steps.cpr.outputs.pull-request-number }}" || gh pr merge --squash --delete-branch "${{ steps.cpr.outputs.pull-request-number }}" || true
-
-      - name: Trigger CI Checks
-        if: steps.cpr.outputs.pull-request-operation != 'closed'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          branch="${{ steps.cpr.outputs.pull-request-branch || 'chore/auto-sync-project-metadata' }}"
-          gh workflow run ci.yml --ref "$branch" || true
-          gh workflow run linter.yml --ref "$branch" || true
+          set -euo pipefail
+          gh pr merge --squash --delete-branch "$PR_NUMBER"
+          gh workflow run deploy.yml --ref main
+          gh workflow run raw-mirror.yml --ref main

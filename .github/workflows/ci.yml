@@ -4,6 +4,10 @@ name: CI - Build & Test
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "versions.env"
+      - "data/projects.json"
+      - "content/projects/**"
   workflow_dispatch:
 
 concurrency:

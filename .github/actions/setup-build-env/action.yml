@@ -56,7 +56,8 @@ runs:
           pkgs=()
           command -v xmllint &>/dev/null || pkgs+=(libxml2-utils)
           if [[ "${{ inputs.install-imagemagick }}" == "true" ]]; then
-            command -v convert &>/dev/null || pkgs+=(imagemagick librsvg2-bin)
+            command -v convert &>/dev/null || command -v magick &>/dev/null || pkgs+=(imagemagick)
+            command -v rsvg-convert &>/dev/null || pkgs+=(librsvg2-bin)
           fi
           if [[ ${#pkgs[@]} -gt 0 ]]; then
             sudo apt-get update -qq
@@ -66,8 +67,9 @@ runs:
           if ! command -v xmllint &>/dev/null; then
             brew install libxml2
           fi
-          if [[ "${{ inputs.install-imagemagick }}" == "true" ]] && ! command -v convert &>/dev/null; then
-            brew install imagemagick librsvg
+          if [[ "${{ inputs.install-imagemagick }}" == "true" ]]; then
+            command -v convert &>/dev/null || command -v magick &>/dev/null || brew install imagemagick
+            command -v rsvg-convert &>/dev/null || brew install librsvg
           fi
         fi
 

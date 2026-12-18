@@ -11,6 +11,10 @@ on:
       - "public/**"
   pull_request:
     branches: ["main"]
+    paths-ignore:
+      - "versions.env"
+      - "data/projects.json"
+      - "content/projects/**"
   schedule:
     - cron: "20 4 * * 5"
   workflow_dispatch:
